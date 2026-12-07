@@ -4,27 +4,7 @@
 // Release gate for authored practice data. Keep this DOM-free so it can run on
 // the droplet, in CI, or locally without installing browser dependencies.
 
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-
-const root = path.resolve(__dirname, "..");
-const practiceRoot = path.join(root, "practice");
-const differentialEquationsCourseRoot = path.join(root, "courses", "differential-equations");
-const ignoredDirectories = new Set(["how-this-works"]);
-const ignoredFiles = new Set(["practice-format.js"]);
-
-function practiceFiles(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      return ignoredDirectories.has(entry.name) ? [] : practiceFiles(fullPath);
-    }
-    return entry.isFile() && entry.name.endsWith(".js") && !ignoredFiles.has(entry.name)
-      ? [fullPath]
-      : [];
-  });
-}
+const { loadCurriculum } = require("./load-curriculum");
 
 function normalize(value) {
   return String(value ?? "")
@@ -45,37 +25,9 @@ function choiceValue(choice) {
 }
 
 function loadWorkspaces() {
-  const context = {
-    window: {
-      CarryPractice: { sections: {}, modes: {} },
-    },
-  };
-  vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(differentialEquationsCourseRoot, "course.js"), "utf8"), context, {
-    filename: "courses/differential-equations/course.js",
-  });
-  practiceFiles(practiceRoot).sort().forEach((file) => {
-    vm.runInContext(fs.readFileSync(file, "utf8"), context, {
-      filename: path.relative(root, file),
-    });
-  });
-  practiceFiles(path.join(differentialEquationsCourseRoot, "lessons")).sort().forEach((file) => {
-    vm.runInContext(fs.readFileSync(file, "utf8"), context, {
-      filename: path.relative(root, file),
-    });
-  });
-  const workspaceFiles = practiceFiles(path.join(differentialEquationsCourseRoot, "workspaces")).sort();
-  workspaceFiles.sort((a, b) => {
-    const aIsEngine = path.basename(a) === "guided-derivation.js";
-    const bIsEngine = path.basename(b) === "guided-derivation.js";
-    return Number(bIsEngine) - Number(aIsEngine) || a.localeCompare(b);
-  }).forEach((file) => {
-    vm.runInContext(fs.readFileSync(file, "utf8"), context, {
-      filename: path.relative(root, file),
-    });
-  });
-  return Object.values(context.window.CarryPractice.sections)
-    .flatMap((section) => Object.values(section));
+  const { groups, registry } = loadCurriculum();
+  return groups.flatMap(group => group.sections.flatMap(section =>
+    section.lessons.map(lesson => registry[lesson.id])));
 }
 
 function inspectConceptProblem(workspace, problem, index, issues) {
@@ -131,6 +83,18 @@ function main() {
     if (!problems.length) issues.push(`${workspace.id || "unknown workspace"}: no problems`);
     if (problems.length > 0 && problems.length < 8) {
       issues.push(`${workspace.id || "unknown workspace"}: expected at least 8 problems, found ${problems.length}`);
+    }
+    if (["addition", "subtraction", "multiplication", "division"].includes(workspace.type)) {
+      problems.forEach(({ top, bottom }, index) => {
+        const location = `${workspace.id} problem ${index + 1}`;
+        if (![top, bottom].every(value => Number.isSafeInteger(value) && value >= 0)) {
+          issues.push(`${location}: operands must be nonnegative integers`);
+        } else if (workspace.type === "subtraction" && top < bottom) {
+          issues.push(`${location}: subtraction would produce a negative result`);
+        } else if (workspace.type === "division" && (bottom === 0 || (!workspace.allowsRemainder && top % bottom !== 0))) {
+          issues.push(`${location}: invalid divisor or nonzero remainder in exact division`);
+        }
+      });
     }
     if (workspace.type === "concept") {
       problems.forEach((problem, index) => inspectConceptProblem(workspace, problem, index, issues));

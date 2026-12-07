@@ -9,8 +9,8 @@
   "type": "concept",
   "figure": "linear-eigenvalues",
   "intro": [
-    "Most vectors get knocked off course by a transformation — eigenvectors are the stubborn ones that keep their direction.",
-    "Each stubborn direction comes with a number, its eigenvalue: how much the transformation stretches or shrinks along it.",
+    "An eigenvector is a nonzero vector that is mapped to a scalar multiple of itself. Its span is invariant under the transformation; a negative real eigenvalue reverses its orientation and a zero eigenvalue maps it to zero.",
+    "Each eigenvector has an eigenvalue: the signed scale factor for the transformation along its span.",
     "In symbols, <math>Av = λv</math>: matrix times vector equals a plain number times the same vector."
 ],
   "problems": [
@@ -45,13 +45,13 @@
       ]
     },
     {
-      "prompt": "If a vector changes direction after applying A, is it an eigenvector of A?",
+      "prompt": "If A maps a vector to a vector that is not a scalar multiple of the original, was the original an eigenvector?",
       "answer": "no",
       "answers": [
         "no",
         "false"
       ],
-      "hint": "Eigenvectors keep direction, though they may scale or reverse.",
+      "hint": "An eigenvector is nonzero and must satisfy Av = λv; the scalar λ may be negative or zero.",
       "label": "eigenvector definition",
       "choices": [
         {
@@ -171,7 +171,7 @@
         "yes",
         "true"
       ],
-      "hint": "Scaling an eigenvector keeps its direction.",
+      "hint": "Multiplying a nonzero eigenvector by a nonzero scalar gives another eigenvector with the same eigenvalue.",
       "label": "scaled eigenvector",
       "choices": [
         {

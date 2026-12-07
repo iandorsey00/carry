@@ -60,7 +60,7 @@
       "linear-matrix-multiplication": "Each product entry comes from one row-column dot product.",
       "linear-transformations": "Linear transformations move vectors while preserving linear structure.",
       "linear-determinants": "Determinants describe how a matrix scales area or volume.",
-      "linear-eigenvalues": "Eigenvectors keep direction while eigenvalues give the scale.",
+      "linear-eigenvalues": "Eigenvectors remain on the same line (or map to zero); eigenvalues give the signed scale.",
       "linear-eigenvectors-guided": "Eigenpairs reveal the invariant modes of a linear transformation or differential-equation system.",
       "linear-vector-spaces": "Vector spaces collect all combinations allowed by addition and scaling.",
       "complex-functions": "Complex functions move points and regions in the complex plane.",

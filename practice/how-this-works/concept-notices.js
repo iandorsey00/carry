@@ -134,7 +134,7 @@
         "linear-algebra.eigenvalues": [
           "In A v = λ v, the eigenvalue λ is the scale factor on the eigenvector v.",
           "For a diagonal matrix, each axis direction is an eigenvector with the diagonal entry as its eigenvalue.",
-          "If applying the matrix changes a vector's direction, that vector is not an eigenvector."
+          "If Av is not a scalar multiple of nonzero v, then v is not an eigenvector. Reversal or a zero image may still satisfy Av = λv."
         ],
         "linear-algebra.vector-spaces": [
           "Span asks what is reachable using linear combinations of the given vectors.",

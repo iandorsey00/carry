@@ -1,6 +1,6 @@
 {
   "name": "carry",
-  "version": "0.1.0-beta.52",
+  "version": "0.1.0-beta.53",
   "private": true,
   "description": "Local-first math and physics learning studio",
   "scripts": {
@@ -12,7 +12,11 @@
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
     "portfolio:capture": "node scripts/capture-portfolio.js",
-    "check": "node scripts/compile-lessons.js --check && node scripts/lesson-qa.js && node --test scripts/tests/*.test.js && playwright test"
+    "check": "node scripts/compile-lessons.js --check && node scripts/lesson-qa.js && node --test scripts/tests/*.test.js && playwright test",
+    "courses:export": "node scripts/export-education-courses.js",
+    "courses:render": "node scripts/render-education-courses.mjs",
+    "courses:figures": "node scripts/capture-education-figures.js",
+    "courses:qa": "node scripts/check-education-courses.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1"

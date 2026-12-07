@@ -30,7 +30,7 @@
     type: "guided-derivation",
     figure: "linear-eigenvectors-guided",
     intro: [
-      "An eigenvector keeps its direction under a linear transformation; its eigenvalue gives the scale along that direction.",
+      "A nonzero eigenvector is mapped to a scalar multiple of itself; its eigenvalue gives the signed scale, including possible reversal or collapse to zero.",
       "Find eigenvalues from <math>\\operatorname{det}(A-\\lambda I)=0</math>, then find each eigenvector from <math>(A-\\lambda I)\\mathbf{v}=0</math>.",
       "For x′ = Ax, every eigenpair produces a solution mode e^(λt)v."
     ],

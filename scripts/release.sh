@@ -1,53 +1,37 @@
 #!/bin/sh
-# Bump every Carry version string in one step.
-# Usage: sh scripts/release.sh 0.1.0-beta.14
-#        sh scripts/release.sh --check
-set -e
+# Check or bump Carry release metadata. Git commit/push and external course
+# checks remain explicit release-cycle steps; this script does not deploy.
+set -eu
+cd "$(dirname "$0")/.."
 
+usage() {
+  printf '%s\n' 'Usage: sh scripts/release.sh --metadata | --check | <new-version>' \
+    '  --metadata   Check version and cache-busting consistency only.' \
+    '  --check      Run metadata checks and the complete Carry test suite.' \
+    '  <version>    Run the suite, update versions, then verify metadata.'
+}
+
+if [ "$#" -ne 1 ]; then usage >&2; exit 2; fi
 NEW="$1"
-if [ -z "$NEW" ]; then
-  echo "usage: sh scripts/release.sh <new-version>" >&2
-  exit 1
-fi
-
-OLD=$(sed -n 's/^const APP_VERSION = "\(.*\)";$/\1/p' app.js)
-if [ -z "$OLD" ]; then
-  echo "error: could not read APP_VERSION from app.js" >&2
-  exit 1
-fi
-
-if [ "$NEW" = "--check" ]; then
-  npm run check
-  grep -Fq "Version: \`$OLD\`" README.md || {
-    echo "error: README version does not match $OLD" >&2
-    exit 1
-  }
-  grep -Fq "v$OLD" index.html || {
-    echo "error: footer version does not match $OLD" >&2
-    exit 1
-  }
-  MISMATCHES=$(grep -Eo '\?v=[^" ]+' index.html | grep -Fvx "?v=$OLD" || true)
-  if [ -n "$MISMATCHES" ]; then
-    echo "error: cache-busting versions do not all match $OLD" >&2
-    echo "$MISMATCHES" >&2
-    exit 1
-  fi
-  echo "release metadata is consistent at $OLD"
-  exit 0
-fi
+case "$NEW" in
+  --help|-h) usage; exit 0 ;;
+  --metadata) node scripts/release-metadata.js; exit 0 ;;
+  --check) node scripts/release-metadata.js; npm run check; exit 0 ;;
+esac
 
 printf '%s\n' "$NEW" | grep -Eq '^0\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$' || {
   echo "error: invalid pre-1.0 Carry version: $NEW" >&2
-  exit 1
+  exit 2
 }
 
-npm run check
-
+OLD=$(sed -n 's/^const APP_VERSION = "\(.*\)";$/\1/p' app.js)
+node scripts/release-metadata.js
 if [ "$OLD" = "$NEW" ]; then
   echo "already at $NEW" >&2
-  exit 1
+  exit 2
 fi
 
+npm run check
 ESC=$(printf '%s' "$OLD" | sed 's/[.[\*^$]/\\&/g')
 for FILE in app.js index.html README.md package.json package-lock.json; do
   if sed --version >/dev/null 2>&1; then
@@ -57,10 +41,6 @@ for FILE in app.js index.html README.md package.json package-lock.json; do
   fi
 done
 
-if grep -q "$OLD" app.js index.html README.md package.json package-lock.json; then
-  echo "error: old version string still present after bump" >&2
-  exit 1
-fi
-
-COUNT=$(grep -c "$NEW" index.html)
-echo "bumped $OLD -> $NEW ($COUNT references in index.html)"
+# Catch omissions or stale asset references after the change as well.
+node scripts/release-metadata.js
+echo "Bumped $OLD -> $NEW"

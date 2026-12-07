@@ -1,6 +1,6 @@
 # Carry
 
-Version: `0.1.0-beta.52`
+Version: `0.1.0-beta.53`
 
 Carry is a local-first learning studio for mathematics and physics. It runs entirely in the browser and opens directly into a focused activity.
 
@@ -130,12 +130,14 @@ The [Carry Education Kit](https://github.com/iandorsey00/carry-education-kit) is
 
 The [original 0.1.0 ZIP](downloads/carry-education-kit-0.1.0.zip) remains available as an archive.
 
+Carry can now export its curriculum as 25 independent portable subject courses using the Kit’s 0.2 profile, with worked examples, original problem sets, optional static figures, and new transfer practice. See [Portable courses](docs/portable-courses.md) for coverage, reproduction, and the limits of the offline reader.
+
 ## Architecture
 
 - `index.html` contains the static application shell.
 - `styles.css` defines the shared interface, semantic colors, responsive behavior, and accessibility states.
 - `app.js` coordinates the remaining application state and UI while responsibilities move behind tested modules.
-- `core/` contains routing, workspace discovery, learning records, and CLS compilation.
+- `core/` contains the shared ordered curriculum, routing, workspace discovery, learning records, and CLS compilation.
 - `practice/` contains modular lesson data and special practice engines.
 - `courses/` contains deeper sequenced curricula and course-specific interactions.
 - `explorations/` contains one module per dated exploration.
@@ -144,7 +146,7 @@ The [original 0.1.0 ZIP](downloads/carry-education-kit-0.1.0.zip) remains availa
 
 ## Quality And Releases
 
-The lesson QA gate currently covers 146 workspaces and 1,169 authored problems.
+The lesson QA gate currently covers 151 workspaces and 1,249 authored problems (including the five long-arithmetic workspaces).
 
 Browser tests cover routing, keyboard flow, local persistence, Scratchpad rendering, custom lessons, responsive layouts, games, and the Differential Equations course.
 
@@ -156,11 +158,21 @@ Check a release without changing its version:
 sh scripts/release.sh --check
 ```
 
-Run the full gate and update all release metadata:
+Inspect version and cache-busting consistency without running the suite:
 
 ```sh
-sh scripts/release.sh 0.1.0-beta.53
+sh scripts/release.sh --metadata
 ```
+
+Run the full gate and bump to the next release (for example):
+
+```sh
+sh scripts/release.sh 0.1.0-beta.54
+```
+
+The script validates the application, footer, npm manifest, lockfile, and every local script and stylesheet version before testing and again after the bump. Use the bundled Playwright Chromium by default; on a machine with system Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. `PLAYWRIGHT_WORKERS` can limit test concurrency.
+
+Follow the shared [release checklist](https://github.com/iandorsey00/guidelines/blob/main/docs/release-checklist.md): RC for proportional changes; FRC for milestones, broad curriculum changes, architectural changes, or security-sensitive releases; and CP for an intentional commit and push without a release. RRC chooses the appropriate cycle. For changes to portable courses, include the [Education Kit course gates](docs/portable-courses.md#review-and-release). A release is an intentional reviewed commit and push; the script does not deploy or publish learner records.
 
 Version bumps are appropriate for user-visible curriculum, validation, persistence, navigation, import/export, and interface changes. Documentation-only edits do not require a new application version.
 
